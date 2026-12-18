@@ -108,29 +108,13 @@ nav .ui-icon{display:block;width:22px;height:22px;margin:0 auto 3px}
 .debt-history .debt-row{align-items:flex-start}
 .debt-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .debt-form .full{grid-column:1/-1}
-/* Chế độ cửa sổ mini: giảm khoảng trống, ưu tiên thao tác nhập cuốc */
-body.mini-mode{padding-bottom:76px}
-body.mini-mode .app-header{padding:7px 10px 3px}
-body.mini-mode .app-title h1{font-size:16px}
-body.mini-mode .brand{width:30px;height:30px;border-radius:9px}
-body.mini-mode .app-profile .driver-avatar{display:none}
-body.mini-mode .section-switch,body.mini-mode nav{display:none!important}
-body.mini-mode main{padding:6px 8px}
-body.mini-mode .card{padding:10px;border-radius:13px;margin-bottom:7px}
-body.mini-mode h2{font-size:16px;margin:10px 1px 6px}
-body.mini-mode .shift-card{padding:12px}
-body.mini-mode .shift-money{font-size:28px}
-body.mini-mode .dash-actions{gap:6px;margin-bottom:7px}
-body.mini-mode button{min-height:42px;padding-inline:10px}
-body.mini-mode .fab{right:10px;bottom:10px;min-height:46px;padding:0 15px;font-size:14px}
-body.mini-mode .sheet .box{max-height:88%;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
-#miniToggle{min-height:34px;padding:0 10px;font-size:12px;white-space:nowrap}
+
 
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icon-defs" aria-hidden="true"><symbol id="icon-route" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h8a4 4 0 0 1 0 8H8a2 2 0 0 0 0 4h8"/></symbol><symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/></symbol><symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v10H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2l13-2"/><path d="M21 12h-5a2 2 0 0 0 0 4h5"/></symbol><symbol id="icon-stats" viewBox="0 0 24 24"><path d="M4 4v16h16M9 15v-3m5 3V8m5 7V5"/></symbol><symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="9" cy="17" r="2" fill="var(--card)"/></symbol><symbol id="icon-cash" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="icon-expense" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6m-6 4h6"/></symbol><symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M8 3h8v6a4 4 0 0 1-8 0zM8 5H4v3a3 3 0 0 0 4 3m8-6h4v3a3 3 0 0 1-4 3m-4 2v7m-4 0h8"/></symbol><symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol><symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></svg>
-<header class="app-header"><div class="app-title"><span class="brand" aria-hidden="true"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-route"/></svg></span><h1>Sổ tay tài xế</h1></div><div class="app-profile"><span class="mu" id="appDate"></span><span class="driver-avatar" aria-label="Trung" role="img">T</span><button id="miniToggle" type="button" onclick="toggleMiniMode()">⤢ Cửa sổ mini</button></div></header>
+<header class="app-header"><div class="app-title"><span class="brand" aria-hidden="true"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-route"/></svg></span><h1>Sổ tay tài xế</h1></div><div class="app-profile"><span class="mu" id="appDate"></span><span class="driver-avatar" aria-label="Trung" role="img">T</span></div></header>
 <div class="section-switch" id="sectionSwitch">
  <button id="grabSection" class="on" onclick="mainSection='grab';renderMain()">🚗 Chạy Grab</button>
  <button id="debtSection" onclick="mainSection='debt';renderMain()">💳 Sổ trả nợ</button>
@@ -873,6 +857,9 @@ function debtLoad(){try{const saved=JSON.parse(localStorage.getItem(DK)||'{}'),b
 let D=debtLoad();
 function debtSave(){localStorage.setItem(DK,JSON.stringify(D));renderDebt()}
 const debtMoney=n=>Math.round(Number(n)||0).toLocaleString('vi-VN')+'đ';
+// Nhập tiền dạng số liền, tự chèn dấu chấm phân tách hàng nghìn: 150000 -> 150.000
+function debtParseInput(v){return Math.max(0,Number(String(v??'').replace(/[^0-9]/g,''))||0)}
+function debtFormatInput(el){const raw=String(el.value||'').replace(/[^0-9]/g,'');if(!raw){el.value='';return}const pos=el.selectionStart||el.value.length;const before=String(el.value).slice(0,pos).replace(/[^0-9]/g,'').length;el.value=Number(raw).toLocaleString('vi-VN');let i=0,count=0;while(i<el.value.length&&count<before){if(/[0-9]/.test(el.value[i]))count++;i++}try{el.setSelectionRange(i,i)}catch(e){}}
 const debtTotal=()=>D.debts.reduce((a,x)=>a+Math.max(0,Number(x.balance)||0),0);
 const debtGap=()=>Math.max(0,debtTotal()-D.cash);
 function debtLog(kind,amount,note,debtId){
@@ -880,14 +867,14 @@ function debtLog(kind,amount,note,debtId){
  D.logs.unshift(item);
 }
 function debtAddMoney(){
- const v=Math.max(0,Number(document.getElementById('debtAddAmount').value)||0);
+ const v=Math.max(0,debtParseInput(document.getElementById('debtAddAmount').value));
  if(!v)return toast('Nhập số tiền muốn chuyển vào quỹ trả nợ.');
  const note=document.getElementById('debtAddNote').value.trim()||'Bổ sung quỹ trả nợ';
  D.cash+=v;debtLog('add',v,note);debtSave();toast('Đã cộng tiền vào quỹ trả nợ');
 }
 function debtPay(){
  const sel=document.getElementById('debtPaySelect').value;
- const amt=Math.max(0,Number(document.getElementById('debtPayAmount').value)||0);
+ const amt=Math.max(0,debtParseInput(document.getElementById('debtPayAmount').value));
  const note=document.getElementById('debtPayNote').value.trim()||'Thanh toán khoản nợ';
  const item=D.debts.find(x=>x.id===sel);
  if(!item||!amt)return toast('Chọn khoản nợ và nhập số tiền thanh toán.');
@@ -896,9 +883,9 @@ function debtPay(){
  D.cash-=amt;item.balance-=amt;debtLog('pay',amt,note,sel);debtSave();toast('Đã ghi nhận thanh toán');
 }
 function debtEditBalances(){
- const vals=D.debts.map(x=>({id:x.id,balance:Math.max(0,Number(document.getElementById('bal_'+x.id).value)||0)}));
+ const vals=D.debts.map(x=>({id:x.id,balance:Math.max(0,debtParseInput(document.getElementById('bal_'+x.id).value))}));
  vals.forEach(v=>{const d=D.debts.find(x=>x.id===v.id);if(d)d.balance=v.balance});
- D.cash=Math.max(0,Number(document.getElementById('debtCashEdit').value)||0);
+ D.cash=Math.max(0,debtParseInput(document.getElementById('debtCashEdit').value));
  debtSave();toast('Đã cập nhật số dư');
 }
 function debtUndo(id){
@@ -930,22 +917,22 @@ function renderDebt(){
   <h2 style="margin-top:0">Các khoản nợ</h2>
   ${D.debts.map(x=>`<div class="debt-row"><div><b>${x.name}</b><div class="mu">Dư nợ còn lại · ${x.schedule||'Lịch trả nợ'}</div><div class="mu" style="margin-top:3px;color:var(--ok,#16834a)">Dự kiến hết nợ: <b>${new Date(x.payoffDate+'T00:00:00').toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'})}</b></div></div><b>${debtMoney(x.balance)}</b></div>`).join('')}
   <details style="margin-top:10px"><summary>Chỉnh số dư / tiền hiện có</summary>
-   <label>Quỹ trả nợ hiện có (đ)</label><input id="debtCashEdit" type="number" value="${D.cash}">
-   ${D.debts.map(x=>`<label>${x.name} còn phải trả (đ)</label><input id="bal_${x.id}" type="number" value="${x.balance}">`).join('')}
+   <label>Quỹ trả nợ hiện có (đ)</label><input id="debtCashEdit" type="text" inputmode="numeric" oninput="debtFormatInput(this)" value="${Number(D.cash).toLocaleString('vi-VN')}">
+   ${D.debts.map(x=>`<label>${x.name} còn phải trả (đ)</label><input id="bal_${x.id}" type="text" inputmode="numeric" oninput="debtFormatInput(this)" value="${Number(x.balance).toLocaleString('vi-VN')}">`).join('')}
    <button class="p" style="width:100%;margin-top:8px" onclick="debtEditBalances()">Lưu số dư</button>
   </details>
  </div>
  <div class="card">
   <h2 style="margin-top:0">Bổ sung tiền vào quỹ</h2>
   <p class="mu">Ví dụ: anh chạy Grab được tiền rồi chuyển một phần sang quỹ trả nợ. Ghi ở đây để theo dõi riêng, không tự cộng doanh thu Grab.</p>
-  <label>Số tiền chuyển vào (đ)</label><input id="debtAddAmount" type="number" min="0" placeholder="Ví dụ: 150000">
+  <label>Số tiền chuyển vào (đ)</label><input id="debtAddAmount" type="text" inputmode="numeric" oninput="debtFormatInput(this)" placeholder="Ví dụ: 150.000">
   <label>Ghi chú</label><input id="debtAddNote" placeholder="Ví dụ: Tiền Grab ngày hôm nay">
   <button class="p" style="width:100%;margin-top:8px" onclick="debtAddMoney()">+ Ghi tiền bổ sung</button>
  </div>
  <div class="card">
   <h2 style="margin-top:0">Ghi thanh toán nợ</h2>
   <label>Khoản nợ</label><select id="debtPaySelect">${D.debts.map(x=>`<option value="${x.id}">${x.name} — còn ${debtMoney(x.balance)}</option>`).join('')}</select>
-  <label>Số tiền đã trả (đ)</label><input id="debtPayAmount" type="number" min="0" placeholder="Nhập số tiền thanh toán">
+  <label>Số tiền đã trả (đ)</label><input id="debtPayAmount" type="text" inputmode="numeric" oninput="debtFormatInput(this)" placeholder="Ví dụ: 150.000">
   <label>Ghi chú</label><input id="debtPayNote" placeholder="Ví dụ: Thanh toán kỳ tháng 12">
   <button class="p" style="width:100%;margin-top:8px" onclick="debtPay()">✓ Xác nhận đã trả</button>
  </div>
@@ -956,9 +943,6 @@ function renderDebt(){
  <div class="card"><button class="d" style="width:100%" onclick="if(confirm('Xóa lịch sử giao dịch? Số dư hiện tại được giữ nguyên.')){D.logs=[];debtSave()}">Xóa lịch sử giao dịch</button></div>`;
 }
 let mainSection='grab';
-let miniMode=localStorage.getItem('grab_mini_mode')==='1';
-function applyMiniMode(){document.body.classList.toggle('mini-mode',miniMode);const b=document.getElementById('miniToggle');if(b)b.textContent=miniMode?'↗ Đầy đủ':'⤢ Cửa sổ mini';}
-function toggleMiniMode(){miniMode=!miniMode;localStorage.setItem('grab_mini_mode',miniMode?'1':'0');applyMiniMode();renderMain();}
 function renderMain(){
  const g=mainSection==='grab';
  document.getElementById('app').style.display=g?'':'none';
@@ -968,7 +952,6 @@ function renderMain(){
  document.getElementById('grabSection').classList.toggle('on',g);
  document.getElementById('debtSection').classList.toggle('on',!g);
  if(g)render();else renderDebt();
- applyMiniMode();
 }
 
 /* ================= KHUNG CHÍNH ================= */
